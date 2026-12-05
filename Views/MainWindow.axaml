@@ -718,10 +718,19 @@
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ChoiceItem"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
                             </ui:SettingRow>
+                            <ui:SettingRow>
+                              <TextBlock Classes="row-label" Text="{Binding Text.CounterPosition}" />
+                              <ComboBox Name="CounterPositionBox" Classes="row-control" ItemsSource="{Binding CounterPositions}" SelectedIndex="{Binding FpsCounterPositionIndex, Mode=TwoWay}" AutomationProperties.Name="{Binding Text.CounterPosition}">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ChoiceItem"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                              </ComboBox>
+                            </ui:SettingRow>
                           </StackPanel>
                         </Flyout></Button.Flyout>
                       </Button>
                     </StackPanel>
+                  </Border>
+                  <Border Classes="chipbox" Classes.on="{Binding KeepGameWindowed}" IsVisible="{Binding IsWindows}" IsEnabled="{Binding !IsMotionActive}">
+                    <ToggleButton Theme="{StaticResource ChipInner}" Content="{Binding Text.KeepGameWindowed}" IsChecked="{Binding KeepGameWindowed, Mode=TwoWay}" AutomationProperties.Name="{Binding Text.KeepGameWindowed}" />
                   </Border>
                   <Border Classes="chipbox" Classes.on="{Binding StillPixelsEnabled}" IsVisible="{Binding IsWindows}">
                     <StackPanel Orientation="Horizontal">

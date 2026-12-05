@@ -265,6 +265,7 @@ type MotionEngine() =
           "counter", (if not options.FpsCounter then "0" elif options.FpsCounterAdvanced then "2" else "1")
           // (Round 85, GitHub 71: its size, percent.)
           "counter_size", string options.FpsCounterSize
+          "counter_position", string options.FpsCounterPosition
           "spout", flag options.Spout
           "upscaler", string options.Upscaler
           "dlss5_dll", (if isNull options.Dlss5Dll then "" else options.Dlss5Dll.Trim())
@@ -519,6 +520,8 @@ type MotionEngine() =
                 // (Round 72: a mod's own lines after the app's - the engine takes the last of one key.)
                 for key, value in lock gate (fun () -> texts @ extras) do
                     text.Append(key).Append('=').AppendLine(value.Replace('\n', ' ').Replace('\r', ' ').Replace('#', ' ')) |> ignore
+                if options.WindowMode = 2 then
+                    text.AppendLine("window_mode=2").AppendLine("source=0").AppendLine("link=0") |> ignore
                 text.Append("log=").AppendLine(if lock gate (fun () -> keepLog) then "1" else "0") |> ignore
 #if DEBUG
                 // The development build (Debug, run from Visual Studio) only: frames.log beside the engine's log - every

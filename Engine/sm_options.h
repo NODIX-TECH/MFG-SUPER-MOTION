@@ -58,6 +58,7 @@ struct Options
     std::atomic<int> bloom{0};         // round 86: Bloom's strength, 0..100 (0 off; lf_bloom.inl)
     std::atomic<int> bloom_wide{0};    // ... and how far it is drawn out sideways (anamorphic), 0..100
     std::atomic<int> counter_size{100};// its size, percent of the usual (round 85, GitHub 71: 50..200)
+    std::atomic<int> counter_position{0}; // top left, top right, bottom left, bottom right
     std::atomic<int> spout{0};         // every frame shown is shared with other programs as a Spout sender (sm_spout.inl)
     std::atomic<int> link{1};          // 1: frames from DLSS 5 MANAGER's LIVE FLOW when it offers them (sm_dlss5_link.inl)
     // Upscaling (lf_window_fill.inl): what is done to every frame on its way to the screen.

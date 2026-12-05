@@ -191,6 +191,7 @@ static unsigned ApplyOption(const char *key, const char *value)
     if (KeyIs(key, "bloom"))        { set(smOpt.bloom, 0, 100); return 0; }        // (round 86, lf_bloom.inl)
     if (KeyIs(key, "bloom_wide"))   { set(smOpt.bloom_wide, 0, 100); return 0; }
     if (KeyIs(key, "counter_size")) { set(smOpt.counter_size, 50, 200); return 0; }   // (round 85, GitHub 71)
+    if (KeyIs(key, "counter_position")) { set(smOpt.counter_position, 0, 3); return 0; }
     if (KeyIs(key, "spout"))        { if (set(smOpt.spout, 0, 1) && number) Trace("[option] Spout output on"); return 0; }
     if (KeyIs(key, "link"))         { set(smOpt.link, 0, 1); return 0; }
     if (KeyIs(key, "dlss5_dll"))

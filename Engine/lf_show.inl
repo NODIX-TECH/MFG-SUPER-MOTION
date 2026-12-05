@@ -411,6 +411,19 @@ static void ShowStayOnTop()
 // the game brings it back - not a frame in between of the pair before, still on its way to the screen.
 static std::atomic<bool> g_show_aside{false};
 
+// Position the windowed output before showing it, and keep it inside the source.
+static bool ShowFitWindow(const RECT &bounds)
+{
+    const LONG width = bounds.right - bounds.left;
+    const LONG height = bounds.bottom - bounds.top;
+    if (width <= 0 || height <= 0) return false;
+    if (EqualRect(&bounds, &lfShow.follow_rect)) return true;
+    if (!SetWindowPos(lfShow.hwnd, HWND_TOPMOST, bounds.left, bounds.top, width, height, SWP_NOACTIVATE))
+        return false;
+    lfShow.follow_rect = bounds;
+    return true;
+}
+
 // The window stays hidden until it has a first picture.
 static void ShowRevealOnce()
 {
@@ -419,7 +432,9 @@ static void ShowRevealOnce()
     if (lfCap.window_live && lfCap.window != nullptr)
     {
         RECT r = {};
-        if (WindowBounds(r) && !WindowInView(r)) return;
+        const bool have_bounds = WindowBounds(r);
+        if (have_bounds && !WindowInView(r)) return;
+        if (smOpt.window_mode.load() == 2 && (!have_bounds || !ShowFitWindow(r))) return;
     }
     ShowWindow(lfShow.hwnd, SW_SHOWNOACTIVATE);
     lfShow.visible = true;
@@ -763,7 +778,16 @@ static void WindowTrack()
     if (!lfCap.window_live || lfShow.hwnd == nullptr || lfCap.window == nullptr) return;
     if (!IsWindow(lfCap.window)) return;
     RECT r = {};
-    if (!WindowBounds(r)) return;
+    const bool windowed = smOpt.window_mode.load() == 2;
+    if (!WindowBounds(r) || (windowed && !ShowFitWindow(r)))
+    {
+        if (windowed && lfShow.visible)
+        {
+            ShowWindow(lfShow.hwnd, SW_HIDE);
+            lfShow.visible = false;
+        }
+        return;
+    }
     if (lfShow.upscaling ? !UpscaleWantsOverlay() : !WindowWantsOverlay(r))
     {
         if (lfShow.visible)
@@ -815,6 +839,7 @@ static void WindowTrack()
         UpscaleTrack(r);
         return;
     }
+    if (windowed) return;
     if (r.left != lfShow.follow_rect.left || r.top != lfShow.follow_rect.top ||
         r.right != lfShow.follow_rect.right || r.bottom != lfShow.follow_rect.bottom)
     {

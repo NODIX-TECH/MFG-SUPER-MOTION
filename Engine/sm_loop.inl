@@ -96,7 +96,9 @@ static bool SessionBuild(Session &s)
     if (!PipelineBuild(s.pipe, work_w, work_h, stretched ? s.pic_w : 0, stretched ? s.pic_h : 0))
     { Trace("[pipe] the working textures did not come up"); return false; }
     RECT rect = {};
-    if (MonitorRect(s.monitor, rect)) { g_show_origin.x = rect.left; g_show_origin.y = rect.top; }
+    const bool windowed = s.window != nullptr && smOpt.window_mode.load() == 2;
+    if ((windowed && WindowBounds(rect)) || MonitorRect(s.monitor, rect))
+        g_show_origin = { rect.left, rect.top };
     if (!ShowStart(s.pic_w, s.pic_h, 0)) return false;
     UINT luma_w = 0, luma_h = 0;
     LumaSizeFor(s.pic_w, s.pic_h, luma_w, luma_h);
@@ -580,7 +582,8 @@ static int EngineRun()
     HWND target = reinterpret_cast<HWND>(static_cast<uintptr_t>(smOpt.hwnd.load()));
     // DLSS 5 MANAGER's LIVE FLOW offers its frames: its window, no count.
     bool linked_fill = false;
-    if (target == nullptr && Dlss5LinkOffered(&target, &linked_fill)) s.dlss5 = true;
+    const int mode = smOpt.window_mode.load();
+    if (mode != 2 && target == nullptr && Dlss5LinkOffered(&target, &linked_fill)) s.dlss5 = true;
     if (target == nullptr)
         target = PickWindow(smOpt.delay.load(), [] { ControlApply(); return StopAsked(); });
     if (StopAsked()) return 0;
@@ -592,7 +595,7 @@ static int EngineRun()
     }
     if (IsIconic(target)) { ShowWindow(target, SW_SHOWNOACTIVATE); Sleep(250); }
     s.monitor = MonitorFromWindow(target, MONITOR_DEFAULTTONEAREST);
-    if (smOpt.source.load() == 1)
+    if (mode != 2 && smOpt.source.load() == 1)
     {
         // The whole screen: the one picked, or the one that window is on.
         if (HMONITOR picked = MonitorByNumber(smOpt.monitor.load())) s.monitor = picked;
@@ -602,7 +605,6 @@ static int EngineRun()
     {
         s.window = target;
         RECT over = {};
-        const int mode = smOpt.window_mode.load();
         if (s.dlss5)
         {
             // LIVE FLOW placed the window already; it is left as it is.

@@ -701,7 +701,12 @@ static void WindowStop()
     lfShow.follow_rect = RECT{};
 
     ShowAffinityApply();
-    if (!lfShow.visible && lfShow.hwnd != nullptr && lfShow.revealed)
+    if (smOpt.window_mode.load() == 2 && lfShow.visible && lfShow.hwnd != nullptr)
+    {
+        ShowWindow(lfShow.hwnd, SW_HIDE);
+        lfShow.visible = false;
+    }
+    else if (smOpt.window_mode.load() != 2 && !lfShow.visible && lfShow.hwnd != nullptr && lfShow.revealed)
     {
         ShowWindow(lfShow.hwnd, SW_SHOWNOACTIVATE);
         lfShow.visible = true;
