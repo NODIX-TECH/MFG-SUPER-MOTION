@@ -966,7 +966,7 @@ static void CounterProof(ID3D12GraphicsCommandList *list, ID3D12Resource *back_b
         fwrite(head, sizeof(head), 1, file);
         fwrite(at, 1, SIZE_T(pitch) * h, file);
         fclose(file);
-        Trace("[counter] proof written: %ux%u, format %u, base %d, shown %d", w, h, (unsigned)format, c.drawn_base, c.drawn_shown);
+        Trace("[counter] proof written: %ux%u at (%u,%u), format %u, base %d, shown %d", w, h, x, y, (unsigned)format, c.drawn_base, c.drawn_shown);
     }
     D3D12_RANGE none = {0, 0};
     readback->Unmap(0, &none);
@@ -1043,8 +1043,13 @@ static void CounterStamp(ID3D12GraphicsCommandList *list, ID3D12Resource *back_b
         list->ResourceBarrier(1, &to_read);
     }
     if (c.w == 0 || c.h == 0 || desc.Width < c.w || desc.Height < c.h) return;
-    const UINT x = static_cast<UINT>(std::clamp<LONGLONG>(c.dx, 0, static_cast<LONGLONG>(desc.Width) - c.w));
-    const UINT y = static_cast<UINT>(std::clamp<LONGLONG>(c.dy, 0, static_cast<LONGLONG>(desc.Height) - c.h));
+    const UINT room_x = static_cast<UINT>(desc.Width - c.w);
+    const UINT room_y = desc.Height - c.h;
+    const UINT margin_x = static_cast<UINT>(std::clamp<LONGLONG>(c.dx, 0, room_x));
+    const UINT margin_y = static_cast<UINT>(std::clamp<LONGLONG>(c.dy, 0, room_y));
+    const int position = console_hud ? 0 : smOpt.counter_position.load();
+    const UINT x = (position & 1) ? room_x - margin_x : margin_x;
+    const UINT y = (position & 2) ? room_y - margin_y : margin_y;
     auto to_target = Barrier(back_buffer, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_RENDER_TARGET);
     list->ResourceBarrier(1, &to_target);
     const D3D12_CPU_DESCRIPTOR_HANDLE target = c.target->GetCPUDescriptorHandleForHeapStart();

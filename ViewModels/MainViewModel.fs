@@ -126,6 +126,7 @@ type MainViewModel(store: StateStore, startupRegistration: IStartupRegistration)
     let syncModes = [| ChoiceItem(""); ChoiceItem(""); ChoiceItem("VSync"); ChoiceItem("VSync ½"); ChoiceItem("VSync ⅓") |]
     // Round 79: the FPS counter off, on, or with its frame time line.
     let counterModes = [| ChoiceItem(""); ChoiceItem(""); ChoiceItem("") |]
+    let counterPositions = Array.init 4 (fun _ -> ChoiceItem(""))
     let counterSizePercents = [| 50; 75; 100; 125; 150; 200 |]
     let counterSizes = counterSizePercents |> Array.map (fun p -> ChoiceItem(sprintf "%d%%" p))
     // (Round 99: the Triangle Mesh's settings - numbers, the same in every language; made once.)
@@ -161,6 +162,10 @@ type MainViewModel(store: StateStore, startupRegistration: IStartupRegistration)
 
         syncModes[0].Label <- text.SyncOff; syncModes[1].Label <- text.Default
         counterModes[0].Label <- text.Off; counterModes[1].Label <- text.CounterOn; counterModes[2].Label <- text.CounterAdvanced
+        counterPositions[0].Label <- text.CounterTopLeft
+        counterPositions[1].Label <- text.CounterTopRight
+        counterPositions[2].Label <- text.CounterBottomLeft
+        counterPositions[3].Label <- text.CounterBottomRight
         motionSources[2].Label <- text.GpuEstimate
         xessMotionSources[1].Label <- text.GpuEstimate
         msmSearches[1].Label <- sprintf "SMFG · %s" text.Fast
@@ -247,7 +252,7 @@ type MainViewModel(store: StateStore, startupRegistration: IStartupRegistration)
     let notifyOptions () =
         notifyLists ()
         notify [ "GeneratorName"; "IsDlss"; "IsXess"; "IsMsm"; "IsSmai"; "IsOwnGenerator"; "SpoutEnabled"; "IsOverSharpnessOpen"; "FrameGenerationEnabled"; "ModeIndex"; "IsCustomMultiplier"; "CustomMultiplier"; "FrameModeIndex"; "IsAdaptive"; "IsFixed"; "AdaptiveTarget"; "GameTypeIndex"; "IsFlowOpen"; "Flow"; "FlowLabel"; "UpscalerIndex"; "SmsrEnabled"; "SmsrStrength"; "SmsrStrengthLabel"; "IsSmsrOn"; "IsDlss5On"; "Dlss5DllReady"; "Dlss5DllLabel"; "Dlss5DllPath"; "Dlss5ModelIndex"; "Dlss5StyleIndex"; "Dlss5PassesIndex"; "Dlss5Scale"; "Dlss5ScaleLabel"; "Dlss5Intensity"; "Dlss5IntensityLabel"; "Dlss5Tone"; "Dlss5ToneLabel"; "Dlss5Structure"; "Dlss5StructureLabel"; "Dlss5Skin"; "Dlss5SkinLabel"; "Dlss5Denoise"; "Dlss5DenoiseLabel"; "Dlss5Edge"; "Dlss5EdgeLabel"; "Dlss5KeepColors"; "Dlss5KeepColorsLabel"; "Dlss5LowLight"; "Dlss5LowLightLabel"; "Dlss5Brightness"; "Dlss5BrightnessLabel"; "Dlss5Contrast"; "Dlss5ContrastLabel"; "Dlss5Saturation"; "Dlss5SaturationLabel"; "Dlss5Warmth"; "Dlss5WarmthLabel"; "IsSharpnessOpen"; "Sharpness"; "SharpnessLabel"; "Bloom"; "BloomLabel"; "IsBloomOn"; "BloomWide"; "BloomWideLabel"; "OverSharpness"; "OverSharpnessLabel"; "StretchEnabled"
-                 "CaptureApiIndex"; "WindowModeIndex"; "CountdownSeconds"; "CountdownHint"; "QueueTargetIndex"
+                 "CaptureApiIndex"; "WindowModeIndex"; "KeepGameWindowed"; "CountdownSeconds"; "CountdownHint"; "QueueTargetIndex"; "FpsCounterPositionIndex"
                  "FrameLimit"; "FrameLimitLabel"; "GameFpsIndex"; "ConsoleGameFpsIndex"; "GameFpsText"; "MultiDisplayEnabled"; "CropLeftText"; "CropTopText"; "CropRightText"; "CropBottomText"; "CursorClipEnabled"; "CursorSpeedEnabled"; "CursorHideEnabled"; "CursorScaleEnabled"; "LimitToScreenEnabled"; "VrrEnabled"; "SyncModeIndex"; "LowLatencyEnabled"; "HdrEnabled"; "GpuPriorityIndex"
                  "MotionSourceIndex"; "XessMotionSourceIndex"; "MsmSearchIndex"; "MsmAiEnabled"; "XessTensorEnabled"; "IsXessTensorShown"; "HudAiEnabled"; "DlssPresetIndex"; "AdaptiveLearningEnabled"; "AdaptiveFlowEnabled"; "IsAdaptiveFlowOpen"; "AmlGuideEnabled"; "LearningStatus"
                  "IsMotionPrecisionOpen"; "StillPixelsEnabled"; "EvenPacingEnabled"; "UltraSmoothEnabled"; "TriangleMeshEnabled"; "IsTriangleMeshShown"; "IsTriangleMeshOpen"; "TriPitchIndex"; "TriRoundsIndex"; "TriFineIndex"; "TriFullIndex"; "TriHomeIndex"; "TriRangeIndex"; "TriExactIndex"; "TriRelaxIndex"; "FpsCounterEnabled"; "FpsCounterModeIndex"; "FpsCounterSizeIndex"; "LockRefreshEnabled"; "StatusNote"; "HasStatusNote" ]
@@ -926,6 +931,11 @@ type MainViewModel(store: StateStore, startupRegistration: IStartupRegistration)
     member _.WindowModeIndex
         with get () = selected.Options.WindowMode
         and set value = if value >= 0 then updateOptions (fun o -> { o with WindowMode = value })
+    member _.KeepGameWindowed
+        with get () = selected.Options.WindowMode = 2
+        and set value =
+            if value <> (selected.Options.WindowMode = 2) then
+                updateOptions (fun o -> { o with WindowMode = if value then 2 else 0 })
     member _.CountdownSeconds
         with get () = Nullable(decimal selected.Options.Countdown)
         and set (value: Nullable<decimal>) =
@@ -1166,6 +1176,10 @@ type MainViewModel(store: StateStore, startupRegistration: IStartupRegistration)
     member _.FpsCounterSizeIndex
         with get () = max 0 (Array.IndexOf(counterSizePercents, selected.Options.FpsCounterSize))
         and set value = if value >= 0 && value < counterSizePercents.Length then updateOptions (fun o -> { o with FpsCounterSize = counterSizePercents[value] })
+    member _.CounterPositions = counterPositions
+    member _.FpsCounterPositionIndex
+        with get () = selected.Options.FpsCounterPosition
+        and set value = if value >= 0 && value < counterPositions.Length then updateOptions (fun o -> { o with FpsCounterPosition = value })
     // Round 79: SMFG's frames on the screen's own refreshes (on unless turned off; FIX PACING.md).
     member _.LockRefreshEnabled
         with get () = selected.Options.LockRefresh

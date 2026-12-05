@@ -48,6 +48,7 @@ type UiText =
       StatusNoWindow: string; StatusClosed: string; StatusNoGpu: string; StatusUnavailable: string
       StatusFailed: string; StatusMissing: string; VrrFixed: string; MotionHelp: string
       CaptureApi: string; WindowMode: string; Borderless: string; Scaled: string; Windowed: string
+      KeepGameWindowed: string
       Countdown: string; CountdownDirect: string; CountdownHelp: string; Seconds: string; MotionGuard: string; QueueTarget: string
       GameType: string; GameAuto: string; GameFirstPerson: string; GameThirdPerson: string
       GameRacing: string; GameOpenWorld: string; GameCustom: string
@@ -110,6 +111,8 @@ type UiText =
       MonitorNote: string
       // Round 85 (GitHub 71): the FPS counter's size.
       CounterSize: string
+      CounterPosition: string; CounterTopLeft: string; CounterTopRight: string
+      CounterBottomLeft: string; CounterBottomRight: string
       MultiplierHelp: string
       CustomMultiplier: string
       XessTensor: string

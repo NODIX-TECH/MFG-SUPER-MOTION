@@ -77,6 +77,7 @@ type DisplayOptions =
       FpsCounterAdvanced: bool
       // Round 85 (GitHub 71): the counter's size, percent of the usual (a file without it: 0, read as 100).
       FpsCounterSize: int
+      FpsCounterPosition: int
       // Round 88o: SMSR's strength, percent from 100 (a file without it: 0 - as trained); -100..100 = 0..200%.
       SmsrBoost: int
       // DLSS 5 (DLSSNR via user-selected nvngx_dlssnr.dll): neural rendering options.
@@ -203,7 +204,7 @@ module Preferences =
           QueueTarget = 1; FrameLimit = 0; GameFps = 0; Adaptive = false; AdaptiveFps = 0; MultiDisplay = false; CropLeft = 0; CropTop = 0; CropRight = 0; CropBottom = 0
           CursorClip = false; CursorSpeed = false; CursorHide = false; CursorScale = false; LimitToScreen = false; Vrr = false; SyncMode = 1; LowLatency = true; Hdr = false
           GpuPriority = 0; Gpu = ""; MotionSource = 0; XessMotionSource = 0; MsmSearch = 1; XessTensor = false; HudAi = false; Bloom = 0; BloomWide = 0; MsmTensor = false; MsmAi = false; AdaptiveLearning = false; AdaptiveFlow = true; AmlGuideOff = false; VrrChosen = false; DlssPreset = 2
-          Spout = false; StillPixels = true; UltraSmooth = false; TriangleMesh = false; SmtAssist = false; TriPitch = 0; TriRounds = 0; TriFine = 0; TriFull = 0; TriHome = 0; TriRange = 0; TriExact = 0; TriRelax = 0; PairPacing = false; MotionGuard = false; FpsCounter = false; Stretch = false; LockRefresh = false; FpsCounterAdvanced = false; FpsCounterSize = 100; SmsrBoost = 0
+          Spout = false; StillPixels = true; UltraSmooth = false; TriangleMesh = false; SmtAssist = false; TriPitch = 0; TriRounds = 0; TriFine = 0; TriFull = 0; TriHome = 0; TriRange = 0; TriExact = 0; TriRelax = 0; PairPacing = false; MotionGuard = false; FpsCounter = false; Stretch = false; LockRefresh = false; FpsCounterAdvanced = false; FpsCounterSize = 100; FpsCounterPosition = 0; SmsrBoost = 0
           Dlss5Dll = ""; Dlss5Model = 0; Dlss5Style = 0; Dlss5Scale = 100; Dlss5Passes = 1; Dlss5Intensity = 100; Dlss5Tone = 100; Dlss5Structure = 100; Dlss5Skin = 0; Dlss5Denoise = 5; Dlss5Edge = 0; Dlss5KeepColors = 0; Dlss5LowLight = 0; Dlss5Brightness = 0; Dlss5Contrast = 0; Dlss5Saturation = 0; Dlss5Warmth = 0
           GameType = 0 }
 
@@ -371,6 +372,7 @@ module Preferences =
                            TriExact = Math.Clamp(options.TriExact, 0, triExacts.Length); TriRelax = Math.Clamp(options.TriRelax, 0, triRelaxes.Length)
                            DlssPreset = Math.Clamp(options.DlssPreset, 0, 3)
                            FpsCounterSize = (if options.FpsCounterSize >= 50 && options.FpsCounterSize <= 200 then options.FpsCounterSize else 100)
+                           FpsCounterPosition = Math.Clamp(options.FpsCounterPosition, 0, 3)
                            SmsrBoost = Math.Clamp(options.SmsrBoost, -100, 100)
                            Dlss5Dll = (if isNull options.Dlss5Dll then "" else options.Dlss5Dll.Trim())
                            Dlss5Model = Math.Clamp(options.Dlss5Model, 0, 1)
