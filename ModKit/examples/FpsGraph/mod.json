@@ -1,0 +1,9 @@
+{
+  "id": "nodix.fpsgraph",
+  "name": "FPS Graph",
+  "version": "1.0.0",
+  "author": "NODIX TECH (example)",
+  "description": "A live graph of the game's FPS and the shown FPS over the last two minutes, how steady they are, and the drops - on a page of its own and as a small card on Super Motion.",
+  "entry": "FpsGraph.dll",
+  "minAppVersion": "1.0.4"
+}

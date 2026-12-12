@@ -1,0 +1,198 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- (Named here so that every restore - Visual Studio's too - also fetches what "Publish" needs for
+         Windows x64; without it Publish in Visual Studio failed with "unable to determine the cause".) -->
+    <!-- (linux-x64 too, since round 84: "Publish" makes the Linux package as well - see MakeLinuxPackage.) -->
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    <AssemblyName>Mfg Super Motion</AssemblyName>
+    <AssemblyTitle>MFG SUPER MOTION</AssemblyTitle>
+    <Product>MFG SUPER MOTION</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\armo.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Version>1.1.4</Version>
+    <Company>NODIX TECH</Company>
+    <RootNamespace>Mfg_Super_Motion</RootNamespace>
+    <Authors>NODIX TECH</Authors>
+    <Description>MFG SUPER MOTION built by NODIX TECH.</Description>
+    <Copyright>© 2026 NODIX TECH. All rights reserved.</Copyright>
+  </PropertyGroup>
+  <!-- (Linux, round 73: no ICU asked of the PC - many have none; the app's words are its own translations.) -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="Localization\Translations\*.json" LogicalName="ARMO.Localization.%(Filename).json" />
+  </ItemGroup>
+
+  <!-- The native engine (Engine\build.cmd makes Engine\out): nvngx.dll is its
+       executable, the rest are the runtimes it loads. -->
+  <!-- (Published too, since round 50: the app comes with its engine. A published engine says its version in
+       Engine\engine-version.txt (written after the publish, below), so newer ones from the engine's releases replace
+       it - Infrastructure\Updates.fs. In a build folder there is no such file: that engine is the one used.
+       -p:WithoutEngine=true leaves the engine out.) -->
+  <ItemGroup Condition="'$(WithoutEngine)' != 'true'">
+    <Content Include="..\Engine\out\**\*" Exclude="..\Engine\out\**\*.log" Link="Engine\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <!-- Round 73, MFG SUPER MOTION for Linux (-r linux-x64): its engine instead - the Vulkan layer and Super Video
+       (Linux\build-linux.sh makes Linux\out-linux), in layer\ beside the program. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
+    <Content Include="..\Linux\out-linux\libmfgsm_vk.so;..\Linux\out-linux\mfgsm-video;..\Linux\out-linux\LICENSE-DejaVu.txt" Link="layer\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <!-- (Round 74: SMFG AI for Super Video - ncnn, the network, their licences.) -->
+    <Content Include="..\Linux\out-linux\ai\*" Link="layer\ai\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <!-- Console Link (2026-11-16): the PS5 / PS4 player (Console\build.cmd makes it: libchiaki, FFmpeg's decoder) in
+       Console\ beside the program, with chiaki-ng's and FFmpeg's licences. Windows only. -->
+  <ItemGroup Condition="Exists('..\Console\build\mfgsm-console.exe')">
+    <Content Include="..\Console\build\mfgsm-console.exe;..\Console\build\avcodec-62.dll;..\Console\build\avutil-60.dll;..\Console\build\swresample-6.dll" Link="Console\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="..\Console\third_party\chiaki\COPYING" Link="Console\licenses\chiaki-ng-COPYING.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="..\Console\tools\ffmpeg\LICENSE.txt" Link="Console\licenses\FFmpeg-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <!-- Console Link - Native Xbox player (libdatachannel + MbedTLS 3 + FFmpeg D3D11VA + Opus). Windows only. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' != 'linux-x64' And Exists('..\Console\build\mfgsm-xbox.exe')">
+    <Content Include="..\Console\build\mfgsm-xbox.exe" Link="Console\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="..\Console\third_party\libdatachannel\LICENSE" Link="Console\licenses\libdatachannel-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="..\Console\third_party\mbedtls3\LICENSE" Link="Console\licenses\mbedtls-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <!-- Console Link - Xbox (2026-11-16): the stream's page (Console\xbox\player.*) and xbox-xcloud-player (MIT), served to
+       an Edge window by the app. Windows only. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' != 'linux-x64'">
+    <Content Include="..\Console\xbox\player.html;..\Console\xbox\player.js;..\Console\xbox\xCloudPlayer.min.js" Link="Console\xbox\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="..\Console\xbox\xbox-xcloud-player-LICENSE.txt" Link="Console\licenses\xbox-xcloud-player-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <!-- A fresh checkout has no Engine\out yet: build it once, then take its files. -->
+  <Target Name="BuildMotionEngine" BeforeTargets="AssignTargetPaths" Condition="!Exists('..\Engine\out\nvngx.dll') And '$(WithoutEngine)' != 'true'">
+    <Exec Command="&quot;$(MSBuildThisFileDirectory)..\Engine\build.cmd&quot; out" ContinueOnError="true" />
+    <Warning Condition="!Exists('..\Engine\out\nvngx.dll')" Text="The native engine was not built (Engine\build.cmd needs Visual Studio 2022 with C++). START MOTION will report missing engine files." />
+    <ItemGroup>
+      <Content Include="..\Engine\out\**\*" Exclude="..\Engine\out\**\*.log" Link="Engine\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+  <!-- After "Publish": the installer, made of the folder just published (Installer\MfgSuperMotion.iss, Inno
+       Setup 6), into SetupDir - the publish profile says where. Inno Setup's compiler is looked for where it
+       says it is installed, then in its usual places; -p:InnoSetupCompiler=<ISCC.exe> names it outright, and
+       -p:MakeInstaller=false leaves the installer out. -->
+  <Target Name="MakeInstaller" AfterTargets="Publish" Condition="'$(MakeInstaller)' != 'false' And '$(SetupDir)' != ''">
+    <PropertyGroup>
+      <InnoSetupFolder Condition="'$(InnoSetupFolder)' == ''">$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1', 'InstallLocation', null, RegistryView.Registry32, RegistryView.Registry64))</InnoSetupFolder>
+      <InnoSetupFolder Condition="'$(InnoSetupFolder)' == ''">$([MSBuild]::GetRegistryValueFromView('HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1', 'InstallLocation', null, RegistryView.Registry32, RegistryView.Registry64))</InnoSetupFolder>
+      <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' And '$(InnoSetupFolder)' != '' And Exists('$(InnoSetupFolder)ISCC.exe')">$(InnoSetupFolder)ISCC.exe</InnoSetupCompiler>
+      <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' And Exists('$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe')">$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe</InnoSetupCompiler>
+      <InnoSetupCompiler Condition="'$(InnoSetupCompiler)' == '' And Exists('E:\Inno Setup 6\ISCC.exe')">E:\Inno Setup 6\ISCC.exe</InnoSetupCompiler>
+      <PublishedFolder>$(PublishDir.TrimEnd('\'))</PublishedFolder>
+      <SetupFolder>$(SetupDir.TrimEnd('\'))</SetupFolder>
+    </PropertyGroup>
+    <!-- (Debug files of the drawing libraries come along with their packages: not for a user's disk.) -->
+    <ItemGroup>
+      <PublishedDebugFile Include="$(PublishedFolder)\**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(PublishedDebugFile)" />
+    <Error Condition="!Exists('$(PublishedFolder)\$(AssemblyName).exe')" Text="The published folder is not whole ($(PublishedFolder)): the program is missing. No installer was made." />
+
+    <!-- The engine, for its own releases page: Engine\out as it is, in a zip named by Engine\version.txt. The
+         release it is attached to carries that version as its tag (1.0.0): the app compares the tag with what it
+         has, and downloads the zip. -->
+    <PropertyGroup>
+      <EngineVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\Engine\version.txt').Trim())</EngineVersion>
+      <EngineZip>$(SetupFolder)\SUPER-MOTION-Engine-$(EngineVersion).zip</EngineZip>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)..\Engine\out\nvngx.dll')" Text="Engine\out has no engine: run Engine\build.cmd first." />
+    <Error Condition="'$(WithoutEngine)' != 'true' And !Exists('$(PublishedFolder)\Engine\nvngx.dll')" Text="The published folder has no engine ($(PublishedFolder)\Engine). No installer was made." />
+    <WriteLinesToFile Condition="'$(WithoutEngine)' != 'true'" File="$(PublishedFolder)\Engine\engine-version.txt" Lines="$(EngineVersion)" Overwrite="true" />
+    <MakeDir Directories="$(SetupFolder)" />
+    <ZipDirectory SourceDirectory="$(MSBuildThisFileDirectory)..\Engine\out" DestinationFile="$(EngineZip)" Overwrite="true" />
+    <Message Importance="high" Text="Engine:    $(EngineZip)  (attach it to a release tagged $(EngineVersion) at https://github.com/olivo-software/SUPER-MOTION/releases)" />
+    <Warning Condition="'$(InnoSetupCompiler)' == ''" Text="Inno Setup 6 was not found: the app is published, the installer was not made. Install Inno Setup, or pass -p:InnoSetupCompiler=&lt;path to ISCC.exe&gt;." />
+    <MakeDir Condition="'$(InnoSetupCompiler)' != ''" Directories="$(SetupFolder)" />
+    <Exec Condition="'$(InnoSetupCompiler)' != ''" Command="&quot;$(InnoSetupCompiler)&quot; /Qp &quot;/DPublishDir=$(PublishedFolder)&quot; &quot;/DSetupDir=$(SetupFolder)&quot; /DAppVersion=$(Version) &quot;$(MSBuildThisFileDirectory)..\Installer\MfgSuperMotion.iss&quot;" />
+    <Message Condition="'$(InnoSetupCompiler)' != ''" Importance="high" Text="Installer: $(SetupFolder)\MFG-SUPER-MOTION-Setup-$(Version).exe" />
+  </Target>
+
+  <!-- Round 84: after the Windows installer, the Linux package too - the app published for linux-x64 (with the layer
+       from Linux\out-linux) into Linux\publish-linux, then packed in WSL (Linux\wsl\package.sh: the files keep what
+       may run) into C:\dev\mfgsm linix, and its .tar.gz copied beside the installer in SetupDir. Without WSL's Ubuntu
+       it only warns: the Windows side is made all the same. -p:MakeLinux=false leaves it out. -->
+  <Target Name="MakeLinuxPackage" AfterTargets="MakeInstaller" Condition="'$(MakeLinux)' != 'false' And '$(MakeInstaller)' != 'false' And '$(SetupDir)' != '' And '$(RuntimeIdentifier)' == 'win-x64'">
+    <PropertyGroup>
+      <LinuxRoot>$(MSBuildThisFileDirectory)..\Linux</LinuxRoot>
+      <LinuxPackage>C:\dev\mfgsm linix\mfg-super-motion-linux-x64.tar.gz</LinuxPackage>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(LinuxRoot)\out-linux\libmfgsm_vk.so')" Text="Linux\out-linux has no layer: run Linux\wsl\build.sh in WSL first." />
+    <RemoveDir Directories="$(LinuxRoot)\publish-linux" />
+    <Exec Command="dotnet publish &quot;$(MSBuildThisFileFullPath)&quot; -c Release -r linux-x64 --self-contained true -p:WithoutEngine=true -p:MakeInstaller=false -p:MakeLinux=false -o &quot;$(LinuxRoot)\publish-linux&quot; -nologo -v q" />
+    <Exec Command="wsl.exe -d Ubuntu -u root -- bash /mnt/c/dev/ARMO/ARMO/Linux/wsl/package.sh" ContinueOnError="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="LinuxPackExit" />
+    </Exec>
+    <Warning Condition="'$(LinuxPackExit)' != '0' Or !Exists('$(LinuxPackage)')" Text="The Linux package was not made (WSL's Ubuntu is needed). The Windows installer is made all the same." />
+    <Copy Condition="'$(LinuxPackExit)' == '0' And Exists('$(LinuxPackage)')" SourceFiles="$(LinuxPackage)" DestinationFolder="$(SetupFolder)" />
+    <Message Condition="'$(LinuxPackExit)' == '0' And Exists('$(LinuxPackage)')" Importance="high" Text="Linux:     $(SetupFolder)\mfg-super-motion-linux-x64.tar.gz" />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="Localization\Languages.fs" />
+    <Compile Include="Localization\UiText.fs" />
+    <Compile Include="Models\UiMetrics.fs" />
+    <Compile Include="Models\Preferences.fs" />
+    <Compile Include="Infrastructure\AppData.fs" />
+    <Compile Include="Infrastructure\StateStore.fs" />
+    <Compile Include="Infrastructure\AsyncCache.fs" />
+    <Compile Include="Infrastructure\WindowsBackdrop.fs" />
+    <Compile Include="Infrastructure\StartupRegistration.fs" />
+    <Compile Include="Infrastructure\Updates.fs" />
+    <Compile Include="Infrastructure\LinuxLayer.fs" />
+    <Compile Include="Infrastructure\ConsoleLink.fs" />
+    <Compile Include="Infrastructure\XboxLink.fs" />
+    <Compile Include="Infrastructure\MotionEngine.fs" />
+    <Compile Include="Infrastructure\FeedbackAddress.fs" />
+    <Compile Include="Infrastructure\Feedback.fs" />
+    <Compile Include="Infrastructure\VideoEngine.fs" />
+    <Compile Include="Infrastructure\GlobalHotkey.fs" />
+    <Compile Include="Infrastructure\AccentPalette.fs" />
+    <Compile Include="ViewModels\ViewModelBase.fs" />
+    <Compile Include="ViewModels\SuperVideo.fs" />
+    <Compile Include="ViewModels\ConsoleLink.fs" />
+    <Compile Include="ViewModels\MainViewModel.fs" />
+    <Compile Include="Controls\SettingRow.fs" />
+    <Compile Include="Controls\GroupFlow.fs" />
+    <Compile Include="Views\ConsoleQuickMenu.fs" />
+    <Compile Include="Views\MainWindow.axaml.fs" />
+    <Compile Include="Views\ModHost.fs" />
+    <Compile Include="Views\TrayController.fs" />
+    <Compile Include="App.axaml.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <!-- App Mods (round 72): the mod kit's library, and the kit itself beside the program (ModKit: README.md for mod makers
+       and the AI they write with, the library in ModKit\sdk, a mod to start from in ModKit\template). -->
+  <ItemGroup>
+    <ProjectReference Include="..\ModSdk\ModSdk.csproj" />
+    <Content Include="..\ModKit\**\*" Exclude="..\ModKit\**\bin\**;..\ModKit\**\obj\**" Link="ModKit\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <Target Name="ModKitLibrary" AfterTargets="Build">
+    <Copy SourceFiles="$(OutDir)MfgSuperMotion.ModSdk.dll;$(OutDir)MfgSuperMotion.ModSdk.xml" DestinationFolder="$(OutDir)ModKit\sdk" SkipUnchangedFiles="true" ContinueOnError="true" />
+  </Target>
+  <Target Name="ModKitLibraryPublished" AfterTargets="Publish" BeforeTargets="MakeInstaller">
+    <Copy SourceFiles="$(PublishDir)MfgSuperMotion.ModSdk.dll;$(OutDir)MfgSuperMotion.ModSdk.xml" DestinationFolder="$(PublishDir)ModKit\sdk" SkipUnchangedFiles="true" ContinueOnError="true" />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.0" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
+  </ItemGroup>
+</Project>

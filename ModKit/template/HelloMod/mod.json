@@ -1,0 +1,9 @@
+{
+  "id": "example.hello",
+  "name": "Hello Mod",
+  "version": "1.0.0",
+  "author": "Your name",
+  "description": "An example: a page of its own that shows the engine's frame rates live, and a card on the Settings page.",
+  "entry": "HelloMod.dll",
+  "minAppVersion": "1.0.4"
+}
