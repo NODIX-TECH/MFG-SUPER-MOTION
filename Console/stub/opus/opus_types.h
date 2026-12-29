@@ -1,0 +1,2 @@
+// stub\opus\opus_types.h - Console Link: chiaki includes <opus/opus_types.h>; opus 1.5.2 keeps it in its include folder.
+#include "../../third_party/opus/include/opus_types.h"

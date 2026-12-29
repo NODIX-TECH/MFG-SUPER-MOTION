@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>MFG SUPER MOTION · Xbox</title>
+<!-- MFG SUPER MOTION - Console Link, Xbox (2026-11-16). The stream's window: xbox-xcloud-player (MIT) does the WebRTC with
+     the console; player.js asks the session through the app (which adds the account's token) and talks to the app. -->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+  #videoHolder { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  #videoHolder video { display: block; position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; background: #000; }
+  #status { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b0d12; text-align: center; padding: 24px; }
+  #status.hidden { display: none; }
+  #status .name { font-size: 22px; font-weight: 600; }
+  #status .line { font-size: 15px; opacity: .85; max-width: 640px; white-space: pre-line; line-height: 1.5; }
+  #status .detail { font-size: 12px; opacity: .55; max-width: 640px; word-break: break-word; font-family: Consolas, monospace; }
+  #status .detail:empty { display: none; }
+  #retryBtn { display: none; margin-top: 6px; background: #2b6fd6; color: #fff; border: 0; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  #status.failed #retryBtn.show { display: inline-block; }
+  #status .spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #ffffff22; border-top-color: #4ea1ff; animation: s 1s linear infinite; }
+  #status.failed .spin { display: none; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 320px; max-width: 520px; background: #161a22; border: 1px solid #2c3340; border-radius: 12px; padding: 18px 20px; display: none; }
+  #dialog h3 { margin: 0 0 8px; font-size: 17px; }
+  #dialog p { margin: 0 0 14px; font-size: 14px; opacity: .85; }
+  #dialog button { background: #2b6fd6; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; margin-right: 8px; font-size: 14px; cursor: pointer; }
+  #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #000a; padding: 6px 12px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  #hint.show { opacity: 1; }
+</style>
+<script src="xCloudPlayer.min.js"></script>
+<script src="player.js"></script>
+</head>
+<body>
+  <div id="videoHolder"></div>
+  <div id="status">
+    <div class="spin"></div>
+    <div class="name" id="statusName"></div>
+    <div class="line" id="statusLine"></div>
+    <div class="detail" id="statusDetail"></div>
+    <button id="retryBtn" type="button">Retry</button>
+  </div>
+  <div id="dialog"><h3 id="dialogTitle"></h3><p id="dialogText"></p><div id="dialogButtons"></div></div>
+  <div id="hint">F1: MFG SUPER MOTION · F11 / Alt+Enter: full screen</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The mod kit's one library (round 72): what a mod for MFG SUPER MOTION is built against, and all it needs from the
+       app - IMod (the mod) and IModHost (the app, handed to it). The app references this project; a mod references
+       MfgSuperMotion.ModSdk.dll (ModKit\sdk) and Avalonia of the same version as the app, without shipping either. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>MfgSuperMotion.ModSdk</AssemblyName>
+    <RootNamespace>MfgSuperMotion.Mods</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Version>1.0.0</Version>
+    <Company>NODIX TECH</Company>
+    <Product>MFG SUPER MOTION</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+  </ItemGroup>
+</Project>
